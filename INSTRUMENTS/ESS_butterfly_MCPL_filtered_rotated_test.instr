@@ -35,11 +35,12 @@
 * cold:          [1]    Defines the statistical fraction of events emitted from the cold part of the moderator
 * Yheight:       [m]    Defines the moderator height. Valid values are 0.03 m and 0.06 m
 * delta:         [m]    Parameter that allows to scan "collimator" position
-* thres:         [ ]    Weight-threshold, neutrons with higher weight are absorbed
+* thres:         [ ]    Weight threshold, heavier events are split so that each copy weighs at most thres
 * repeat:        [ ]    Number of MCPL file repetitions (only valid with use of MCPL_input, not with MCPL_input_once
 * v_smear:       [1]    When repeating events, make a Gaussian MC choice within v_smear*V around particle velocity V
 * pos_smear:     [m]    When repeating events, make a flat MC choice of position within pos_smear around particle starting position 
 * dir_smear:     [deg]  When repeating events, make a Gaussian MC choice of direction within dir_smear around particle direction
+* gang:          [deg]  Rotation of the guide axis about the sector focal point. 0: automatic, -1.16 for W11 (aims at its DXTRAN sphere), else none
 * allmons:       [1]    Flag to include also debugging-monitor output
 * filter:        [1]    Use a 'preconditioned' MCPL file that removes non-transportable neutrons (energy, position, emmision coordinates etc.) Generate such inputs using ESS_MCPL_generate_filtered.
 *
@@ -51,7 +52,7 @@
 DEFINE INSTRUMENT ESS_butterfly_MCPL_test(string sector="S",
   int beamline=2,Lmin=0.2,Lmax=20,c_performance=1,t_performance=1,
   int index=0,dist=2,cold=10.5,Yheight=0.03,delta=0,thres=4e8, filter=1, repeat=1,
-  v_smear=0.1,pos_smear=0.01,dir_smear=0.01,int allmons=0)
+  v_smear=0.1,pos_smear=0.01,dir_smear=0.01,int allmons=0, gang=0)
 //SHELL " curl -O https://public.esss.dk/users/willend/MCPL/S2_filtered.mcpl.gz "
 
 DECLARE %{
@@ -79,7 +80,9 @@ DECLARE %{
   double lambdamin, lambdamax;
   double TCollmin;
   double TCollmax;
-  #pragma acc declare create(TCollmin,TCollmax)
+  double GuideAngle; /* guide axis rotation, from gang */
+  double CollSide; /* +1: cold on +x side (W, E), -1: mirrored (N, S) */
+  #pragma acc declare create(TCollmin,TCollmax,CollSide)
   double EminTh=20, EmaxTh=100, EminC=0, EmaxC=20;
   double weightmultiplier;
   #pragma acc declare create(EminTh,EmaxTh,EminC,EmaxC,weightmultiplier)
@@ -132,7 +135,11 @@ INITIALIZE
     TCollmin=0.011;
     TCollmax=0.071;
   }
-  #pragma acc update device(TCollmin,TCollmax)
+  CollSide = (strcasestr (sector, "N") || strcasestr (sector, "S")) ? -1 : 1;
+  #pragma acc update device(TCollmin,TCollmax,CollSide)
+  GuideAngle = gang;
+  if (!gang && beamline == 11 && strcasestr (sector, "W"))
+    GuideAngle = -1.16; /* W11 MCPL data: DXTRAN sphere centroid, see DXTRAN_xy */
   if (strcasestr(sector,"N")) {
     iBeamlines=iBeamlinesN;
     DeltaX=-0.0585; DeltaZ=0.0925;
@@ -189,6 +196,13 @@ COMPONENT Source = ESS_butterfly(sector=sector,beamline=beamline,Lmin=Lmin,Lmax=
   WHEN (0==1) AT (DeltaX,0,DeltaZ) ABSOLUTE
   ROTATED (0, ANGLE, 0) ABSOLUTE
 
+COMPONENT GuideAxis = Arm()
+  AT (0, 0, 0) RELATIVE Source
+  ROTATED (0, GuideAngle, 0) RELATIVE Source
+
+COMPONENT GuideEntry = Arm()
+  AT (0, 0, 2) RELATIVE GuideAxis
+
 COMPONENT Sphere0 = PSD_monitor_4PI(filename="rotated", radius=2.2,restore_neutron=1, nowritefile=!allmons)
 WHEN (allmons) AT (0,0,0) RELATIVE Source
 
@@ -196,7 +210,7 @@ COMPONENT vin = MCPL_input_once(filename=FILTERfile,verbose=1)
   AT(0,0,0) RELATIVE Source
   
 COMPONENT Focus_cut=Shape(xwidth=0.01,yheight=0.01)
-AT(0,0,2) RELATIVE Source
+AT (0, 0, 0) RELATIVE GuideEntry
 EXTEND %{
   Divisions=1;
   double xtmp,ytmp,ztmp,vxtmp,vytmp,vztmp;
@@ -215,7 +229,7 @@ EXTEND %{
   p*=weightmultiplier;
   if (INSTRUMENT_GETPAR(thres)) {
     if (p>INSTRUMENT_GETPAR(thres)) {
-      Divisions=10;
+      Divisions=(int)ceil(p/INSTRUMENT_GETPAR(thres)); /* each copy weighs at most thres */
     }
   }
 %}
@@ -269,7 +283,7 @@ EXTEND %{
 
     double V=sqrt(vx*vx+vy*vy+vz*vz);
     V *= (1 + INSTRUMENT_GETPAR(v_smear) * randpm1 ());
-    double d0,d1,d2;
+    double d0=vx, d1=vy, d2=vz;
     NORM(d0,d1,d2);
     // Direction-MC:
     randvec_target_circle (&d0, &d1, &d2, NULL, d0, d1, d2, sin (INSTRUMENT_GETPAR(dir_smear) * DEG2RAD));
@@ -349,7 +363,7 @@ COMPONENT BrillmonCOLD_COLL = Brilliance_monitor(
     nlam = 101, nt = 101, filename = "brillCOLD_COLL", t_0 = 0,
     t_1 = 4e4, lambda_0 = lambdamin, lambda_1 = lambdamax,
     Freq =14, toflambda=1,tofcuts=0, srcarea=(100*0.06*100*2*Yheight/2.5), restore_neutron=1,source_dist=2,xwidth=0.1,yheight=0.1)
-  WHEN(fabs(SrcY)<Yheight/2.5 && SrcX < (0.071+delta) && SrcX > (0.011+delta))  AT (0, 0, 2) RELATIVE Source
+  WHEN(fabs(SrcY)<Yheight/2.5 && CollSide*SrcX < (0.071+delta) && CollSide*SrcX > (0.011+delta))  AT (0, 0, 2) RELATIVE Source
 
 /* Measures brilliance of the "full" thermal source */
 COMPONENT BrillmonTHRM = Brilliance_monitor(
@@ -364,7 +378,7 @@ COMPONENT BrillmonTHRM_COLL = Brilliance_monitor(
     nlam = 101, nt = 101, filename = "brillTHRM_COLL", t_0 = -1000,
     t_1 =4e4, lambda_0 = lambdamin, lambda_1 = lambdamax,
       Freq =14, toflambda=1,tofcuts=0, srcarea=(100*0.06*100*2*Yheight/2.5), restore_neutron=1,source_dist=2,xwidth=0.1,yheight=0.1)
-  WHEN (fabs(SrcY)<Yheight/2.5 && -SrcX>(TCollmin+delta) && -SrcX<(TCollmax+delta))  AT (0, 0, 2) RELATIVE Source
+  WHEN (fabs(SrcY)<Yheight/2.5 && -CollSide*SrcX>(TCollmin+delta) && -CollSide*SrcX<(TCollmax+delta))  AT (0, 0, 2) RELATIVE Source
 
 COMPONENT PSD0x= Monitor_nD(filename="flat_x",xwidth=0.1,yheight=0.1,user1="SrcX",user2="SrcY",options="user1 limits=[-0.08 0.08] bins=90, user2 limits=[-0.08 0.08] bins=90,", restore_neutron=1)
   AT (0,0,0.001) RELATIVE PREVIOUS
@@ -376,7 +390,7 @@ COMPONENT PSD2x=Monitor_nD(filename="flatT_x",xwidth=0.1,yheight=0.1,user1="SrcX
 WHEN (Eneutron>=EminTh) AT (0,0,0.001) RELATIVE PREVIOUS
 
 COMPONENT Flux_incoming=Monitor_nD(xwidth=0.05,yheight=0.1,filename="Flux_incoming",options="x, y pr cm2", bins=100)
-  AT (0, 0, 2) RELATIVE Source
+  AT (0, 0, 0) RELATIVE GuideEntry
 
 COMPONENT GuideStraight=Guide(w1 = 0.05, h1 = 0.1, l = 10)
   AT (0,0,0) RELATIVE PREVIOUS
