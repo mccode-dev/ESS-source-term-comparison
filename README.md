@@ -176,17 +176,17 @@ The most extensive quantitative comparison covers 19 beamports across all four s
 
 | **East** |           | **North** |           | **South** |           | **West** |              |
 |----------|-----------|-----------|-----------|-----------|-----------|----------|--------------|
-| E2       | +1.10%    | N5 \*     | -19.02%   | S1        | -5.11%    | W1       | +5.31%       |
-| E3       | -15.92%   | N7 \*     | -11.34%   | S2        | -0.63%    | W2       | -1.14%       |
+| E2       | +1.10%    | N5        | -19.04%   | S1        | -5.11%    | W1       | +5.31%       |
+| E3       | -15.92%   | N7        | -11.34%   | S2        | -0.63%    | W2       | -1.14%       |
 | E5       | -20.67%   |           |           | S3        | -13.79%   | W3       | -15.41%      |
 | E7       | -12.71%   |           |           | S4        | -11.70%   | W4       | -10.84%      |
 |          |           |           |           |           |           | W5       | -19.48%      |
 |          |           |           |           |           |           | W6       | -19.18%      |
 |          |           |           |           |           |           | W7       | -11.18%      |
 |          |           |           |           |           |           | W8       | -11.26%      |
-|          |           |           |           |           |           | W11      | -10.18% \*\* |
+|          |           |           |           |           |           | W11      | -10.18% \*   |
 
-*Table 2. Percentage difference (ESS_butterfly − raw MCPL) / MCPL, at the end-of-guide monitor, per beamport. Statistical uncertainties are 0.8–1.7%. \* N5, N7: compared with the MCPL run (no raw run), which agrees with raw MCPL within 0.25% at all other ports. \*\* W11 – see below.*
+*Table 2. Percentage difference (ESS_butterfly − raw MCPL) / MCPL, at the end-of-guide monitor, per beamport. Statistical uncertainties are 0.8–1.7%. \* W11 – see below.*
 
 The analytical ESS_butterfly model tracks the raw MCNP-derived transport to within roughly ±21% at every beamport tested, and to within a few percent at several (E2, S2, W2). The sign is not uniformly one-directional: ESS_butterfly overestimates intensity at a few ports (E2, W1) and underestimates it at most others, which is consistent with a fitted analytical model applied outside the exact conditions (BF2→BF1 adaptation, angular interpolation) it was originally derived for, rather than with a systematic bias in one direction.
 
