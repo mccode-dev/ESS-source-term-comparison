@@ -174,15 +174,17 @@ The most extensive quantitative comparison covers 19 beamports across all four s
 
 [essbutterfly.mcstas.org/2026](https://essbutterfly.mcstas.org/2026/).
 
-| **Port** | **Diff.** | **Port** | **Diff.** | **Port** | **Diff.**       |
-|----------|-----------|----------|-----------|----------|-----------------|
-| E2       | +1.10%    | S2       | -0.63%    | W5       | -19.48%         |
-| E3       | -15.92%   | S3       | -13.79%   | W6       | -19.18%         |
-| E5       | -20.67%   | S4       | -11.70%   | W7       | -11.18%         |
-| E7       | -12.71%   | W1       | +5.31%    | W8       | -11.26%         |
-| N5 \*    | -19.02%   | W2       | -1.14%    | W11      | -10.18% \*\*    |
-| N7 \*    | -11.34%   | W3       | -15.41%   |          |                 |
-| S1       | -5.11%    | W4       | -10.84%   |          |                 |
+| **East** |           | **North** |           | **South** |           | **West** |              |
+|----------|-----------|-----------|-----------|-----------|-----------|----------|--------------|
+| E2       | +1.10%    | N5 \*     | -19.02%   | S1        | -5.11%    | W1       | +5.31%       |
+| E3       | -15.92%   | N7 \*     | -11.34%   | S2        | -0.63%    | W2       | -1.14%       |
+| E5       | -20.67%   |           |           | S3        | -13.79%   | W3       | -15.41%      |
+| E7       | -12.71%   |           |           | S4        | -11.70%   | W4       | -10.84%      |
+|          |           |           |           |           |           | W5       | -19.48%      |
+|          |           |           |           |           |           | W6       | -19.18%      |
+|          |           |           |           |           |           | W7       | -11.18%      |
+|          |           |           |           |           |           | W8       | -11.26%      |
+|          |           |           |           |           |           | W11      | -10.18% \*\* |
 
 *Table 2. Percentage difference (ESS_butterfly − raw MCPL) / MCPL, at the end-of-guide monitor, per beamport. Statistical uncertainties are 0.8–1.7%. \* N5, N7: compared with the MCPL run (no raw run), which agrees with raw MCPL within 0.25% at all other ports. \*\* W11 – see below.*
 
