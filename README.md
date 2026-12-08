@@ -1,8 +1,11 @@
-## <img src="logos/Baustelle.png" height=30 align="middle"> **ESS Source-Term Models in McStas** (v0.1.3 2026/09/07) <img src="logos/Baustelle.png" height=30 align="middle">
+## <img src="logos/Baustelle.png" height=30 align="middle"> **ESS Source-Term Models in McStas** (v0.1.4 2026/12/08) <img src="logos/Baustelle.png" height=30 align="middle">
 
 *Comparisons between available source-term descriptions ahead of commissioning*
 
 Prepared from: “[Available McStas models of the ESS source – Simulation pipeline toward commissioning (August 2026)](https://github.com/mccode-dev/ESS-source-term-comparison/tree/main/presentation)”, P. Willendrup, DMSC/DRAM and DTU Physics.
+
+> [!NOTE]
+> The presentation is currently out of date with respect to this document, its data and tables. Where they differ, this document is the reference.
 
 <p align="center">
   <img src="logos/butterfly.png" width="22%" align="middle">
@@ -105,7 +108,7 @@ A second-stage “filtered & rotated” file, consumed by [`ESS_butterfly_MCPL_f
 
 [`ESS_butterfly_Guide_curved_test.instr`](https://github.com/mccode-dev/ESS-source-term-comparison/blob/main/INSTRUMENTS/ESS_butterfly_Guide_curved_test.instr) is the “clean” comparison baseline: a genuinely-traced ESS_butterfly source feeds a 10 m straight guide directly into a 50 m curved guide (radius 3000 m). The guide's cross-section, as coded, is 5 cm wide × 10 cm high – a refinement of the “4 cm × 8 cm” figure quoted from a slide screenshot in the previous revision of this note, which the instrument file supersedes.
 
-Cold/thermal classification of each source neutron is done immediately downstream of the source by a simple 20 meV energy threshold, feeding the per-species monitors used throughout (MonND2/MonND2_2, TWidth/CWidth, and the BrillmonCOLD.../BrillmonTHRM... brilliance monitors). The “collimated” brilliance monitors used for calibration against MCNP are windowed to the central vertical third of the moderator and to a beamline-dependent horizontal strip (0–5.8 cm for beamline 1, 0–6 cm for beamline 2, 1.1–7.1 cm for every other beamline) – a fixed per-beamline lookup table baked into the instrument rather than a general formula. End-of-guide diagnostics (Monitor2_xy1, Monitor_X/Y, Monitor_divH/V out to ±1.5°, Monitor_t out to 350 ms) are all colocated just past the curved guide's exit, and are the monitors behind the per-beamport percentage differences in §4.5.
+Cold/thermal classification of each source neutron is done immediately downstream of the source by a simple 20 meV energy threshold, feeding the per-species monitors used throughout (MonND2/MonND2_2, TWidth/CWidth, and the BrillmonCOLD.../BrillmonTHRM... brilliance monitors). The “collimated” brilliance monitors used for calibration against MCNP are windowed to the central vertical third of the moderator and to a beamline-dependent horizontal strip (0–5.8 cm for beamline 1, 0–6 cm for beamline 2, 1.1–7.1 cm for every other beamline) – a fixed per-beamline lookup table baked into the instrument rather than a general formula. The strips assume the cold moderator on the +x side, which holds for the W and E sectors; for N and S they are mirrored. Before v0.1.4 the instruments did not mirror them, so cold and thermal collimated brilliance were effectively swapped for N/S ports (e.g. S2 cold collimated 1.71e14 → 3.59e14 after the fix, W2 unchanged). End-of-guide monitors, and hence Table 2, are unaffected. End-of-guide diagnostics (Monitor2_xy1, Monitor_X/Y, Monitor_divH/V out to ±1.5°, Monitor_t out to 350 ms) are all colocated just past the curved guide's exit, and are the monitors behind the per-beamport percentage differences in §4.5.
 
 ## 3.4 The pipeline shared by every MCPL- and KDSource-fed instrument
 
@@ -115,7 +118,7 @@ A single block of logic (a Focus_cut component, an absolute-rate rescaling, and 
 
 - Beamport-aperture cut, only when needed – an instrument fed a file that has not already been filtered (filter=0) re-applies the same 12×12 cm aperture cut from §3.1 on the fly; when fed an already-filtered file this step is skipped, so events are never cut twice.
 
-- Variance reduction for “heavy” events – any event whose rescaled weight exceeds a threshold (thres, default 4×10⁸) is stochastically split into 10 sub-rays, each carrying a tenth of the weight and independently jittered: a flat Monte Carlo displacement in position, a Monte Carlo change of direction, and a uniform fractional change of speed. This is the concrete mechanism that turns the handful of high-weight “analogue” MCPL particles flagged in the presentation into usable, low-variance statistics.
+- Variance reduction for “heavy” events – any event whose rescaled weight exceeds a threshold (thres, default 4×10⁸) is stochastically split into ⌈weight/thres⌉ sub-rays, so that no sub-ray carries more than thres, each independently jittered: a flat Monte Carlo displacement in position, a Monte Carlo change of direction, and a uniform fractional change of speed. This spreads the handful of high-weight “analogue” MCPL particles flagged in the presentation over many lighter rays, giving smoother distributions; it does not add independent statistics.
 
 - Long-pulse time convolution – after back-propagating to the source-plane (the same 0.08 m point and 24×6 cm / wavelength cut as in §3.1), each event – originally computed for an instantaneous, Dirac-delta proton pulse – receives a new random time offset drawn uniformly across one ESS long pulse, with anything landing beyond three pulse-durations discarded. This is the concrete implementation of the “long-pulse MC choice” step referred to in the presentation.
 
@@ -173,27 +176,35 @@ The most extensive quantitative comparison covers 19 beamports across all four s
 
 | **Port** | **Diff.** | **Port** | **Diff.** | **Port** | **Diff.**       |
 |----------|-----------|----------|-----------|----------|-----------------|
-| E2       | +1.12%    | S2       | -0.44%    | W5       | -18.61%         |
-| E3       | -15.00%   | S3       | -13.57%   | W6       | -18.70%         |
-| E5       | -20.52%   | S4       | -10.51%   | W7       | -11.41%         |
-| E7       | -12.07%   | W1       | +8.17%    | W8       | -10.34%         |
-| N5       | -19.11%   | W2       | -1.23%    | W11      | **+202.67% \*** |
-| N7       | -10.06%   | W3       | -14.33%   |          |                 |
-| S1       | -3.93%    | W4       | -10.09%   |          |                 |
+| E2       | +1.10%    | S2       | -0.63%    | W5       | -19.48%         |
+| E3       | -15.92%   | S3       | -13.79%   | W6       | -19.18%         |
+| E5       | -20.67%   | S4       | -11.70%   | W7       | -11.18%         |
+| E7       | -12.71%   | W1       | +5.31%    | W8       | -11.26%         |
+| N5 \*    | -19.02%   | W2       | -1.14%    | W11      | -10.18% \*\*    |
+| N7 \*    | -11.34%   | W3       | -15.41%   |          |                 |
+| S1       | -5.11%    | W4       | -10.84%   |          |                 |
 
-*Table 2. Percentage difference (ESS_butterfly − raw MCPL) / MCPL, at the end-of-guide monitor, per beamport. \* W11 is a known outlier – see below.*
+*Table 2. Percentage difference (ESS_butterfly − raw MCPL) / MCPL, at the end-of-guide monitor, per beamport. Statistical uncertainties are 0.8–1.7%. \* N5, N7: compared with the MCPL run (no raw run), which agrees with raw MCPL within 0.25% at all other ports. \*\* W11 – see below.*
 
-With the exception of one outlier, the analytical ESS_butterfly model tracks the raw MCNP-derived transport to within roughly ±20% at every beamport tested, and to within a few percent at several (E2, S1, S2, W2). The sign is not uniformly one-directional: ESS_butterfly overestimates intensity at a few ports (E2, W1) and underestimates it at most others, which is consistent with a fitted analytical model applied outside the exact conditions (BF2→BF1 adaptation, angular interpolation) it was originally derived for, rather than with a systematic bias in one direction.
+The analytical ESS_butterfly model tracks the raw MCNP-derived transport to within roughly ±21% at every beamport tested, and to within a few percent at several (E2, S2, W2). The sign is not uniformly one-directional: ESS_butterfly overestimates intensity at a few ports (E2, W1) and underestimates it at most others, which is consistent with a fitted analytical model applied outside the exact conditions (BF2→BF1 adaptation, angular interpolation) it was originally derived for, rather than with a systematic bias in one direction.
 
-The W11 outlier (+202.67%) was traced to a data-provenance issue rather than a modelling error: the DXTRAN sphere used to generate that beamport’s reference MCNP data missed the beamport by roughly half its aperture. File timestamps show the W11 dataset was in fact computed four years after the other ports (2021 vs. 2017), so it does not share the same MCNP model/geometry revision as the rest of the scan. It is flagged in the source deck as “a nasty outlier… has a good explanation” and should be excluded when judging the general agreement of the model.
+W11 needed three corrections, all in place since v0.1.4:
+
+- Its MCNP reference data (computed in 2021, vs. 2017 for the other ports) used a DXTRAN sphere offset about −1.16° from the nominal beamport axis. The instruments now aim the W11 guide at that sphere automatically (gang parameter), which makes the MCPL reference usable.
+- ESS_butterfly describes W11 in "TBL mode", with its origin at the centre of the thermal face. [`ESS_butterfly_Guide_curved_test.instr`](https://github.com/mccode-dev/ESS-source-term-comparison/blob/main/INSTRUMENTS/ESS_butterfly_Guide_curved_test.instr) now places that origin at the TBL origin, as the TBL instrument does. In TBL mode the component also gave half the cold intensity, since each of the two cold wings is sampled half of the time; this is fixed in [McCode PR #3301](https://github.com/mccode-dev/McCode/pull/3301).
+- The W11 KDSource model was refitted on the new W11 data. Its MCPL file records the ray count of the run that wrote it, and the KDSource component ignored that and gave weights ~2×10⁸ too high; this is fixed in [McCode PR #3300](https://github.com/mccode-dev/McCode/pull/3300) ([issue #3302](https://github.com/mccode-dev/McCode/issues/3302)).
+
+With these, W11 lands at −10%, in line with its West neighbours. The +202.67% quoted in v0.1.3 compared ESS_butterfly with the half-empty beam and is withdrawn.
+
+KDSource ×100 end-of-guide intensities lie within −7% to +3% of MCPL at every port, typically a few percent lower.
 
 # 5. Summary of findings
 
-- The parametrised ESS_butterfly component, though derived from BF2 modelling and adapted to BF1, reproduces full MCNP transport results to within roughly ±20% at essentially all beamports checked – adequate for early instrument-design work, with one flagged, explained outlier.
+- The parametrised ESS_butterfly component, though derived from BF2 modelling and adapted to BF1, reproduces full MCNP transport results to within roughly ±21% at all 19 beamports checked – adequate for early instrument-design work.
 
 - Raw MCPL files carry the highest-fidelity physics but are statistically noisy (high-weight analogue particles) and impractically large (4–6 GB per beamport); they are not suitable for direct use in beamline simulation without further processing.
 
-- The filtered / filtered-and-rotated / KDSource processing pipeline turns raw MCPL into a guide-ready source that removes the sampling noise while preserving the MCNP-derived distribution; end-of-guide results from KDSource agree well with both the raw MCPL and with ESS_butterfly.
+- The filtered / filtered-and-rotated / KDSource processing pipeline turns raw MCPL into a guide-ready source that removes the sampling noise while preserving the MCNP-derived distribution; end-of-guide results from KDSource agree with raw MCPL to within −7% to +3%, and well with ESS_butterfly.
 
 - Geometric alignment between the MCNP and McStas descriptions was checked directly by overlay and found consistent for the beamports examined.
 
