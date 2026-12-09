@@ -170,23 +170,21 @@ Both sides of the comparison expose tunable settings that affect the absolute sc
 
 ## 4.5 Systematic per-beamport scan: ESS_butterfly vs. raw MCPL
 
-The most extensive quantitative comparison covers 19 beamports across all four sectors (East 2, 3, 5, 7; West 1–8 and 11; North 5, 7; South 1–4), for which Esben produced MCPL export files. For each port, the integrated end-of-guide monitor intensity from ESS_butterfly was differenced against the corresponding raw-MCPL result and expressed as a percentage; results are tabulated in the deck and reproduced in Table 2, and plotted per-port at
-
-[essbutterfly.mcstas.org/2026](https://essbutterfly.mcstas.org/2026/).
+The most extensive quantitative comparison covers 19 beamports across all four sectors (East 2, 3, 5, 7; West 1–8 and 11; North 5, 7; South 1–4), for which Esben produced MCPL export files. For each port, the integrated end-of-guide monitor intensity from ESS_butterfly was differenced against the corresponding raw-MCPL result and expressed as a percentage; results are tabulated in the deck and reproduced in Table 2. Each port name in Table 2 links to a PDF of the monitors for all source variants at that port; the run data are at [essbutterfly.mcstas.org/2026](https://essbutterfly.mcstas.org/2026/).
 
 | **East** |           | **North** |           | **South** |           | **West** |              |
 |----------|-----------|-----------|-----------|-----------|-----------|----------|--------------|
-| E2       | +1.10%    | N5        | -19.04%   | S1        | -5.11%    | W1       | +5.31%       |
-| E3       | -15.92%   | N7        | -11.34%   | S2        | -0.63%    | W2       | -1.14%       |
-| E5       | -20.67%   |           |           | S3        | -13.79%   | W3       | -15.41%      |
-| E7       | -12.71%   |           |           | S4        | -11.70%   | W4       | -10.84%      |
-|          |           |           |           |           |           | W5       | -19.48%      |
-|          |           |           |           |           |           | W6       | -19.18%      |
-|          |           |           |           |           |           | W7       | -11.18%      |
-|          |           |           |           |           |           | W8       | -11.26%      |
-|          |           |           |           |           |           | W11      | -10.18% \*   |
+| [E2](https://essbutterfly.mcstas.org/2026/East/E2/E2_with_raw.pdf) | +1.10%    | [N5](https://essbutterfly.mcstas.org/2026/North/N5/N5_with_raw.pdf) | -19.04%   | [S1](https://essbutterfly.mcstas.org/2026/South/S1/S1_with_raw.pdf) | -5.11%    | [W1](https://essbutterfly.mcstas.org/2026/West/W1/W1_with_raw.pdf) | +5.31%       |
+| [E3](https://essbutterfly.mcstas.org/2026/East/E3/E3_with_raw.pdf) | -15.92%   | [N7](https://essbutterfly.mcstas.org/2026/North/N7/N7_with_raw.pdf) | -11.34%   | [S2](https://essbutterfly.mcstas.org/2026/South/S2/S2_with_raw.pdf) | -0.63%    | [W2](https://essbutterfly.mcstas.org/2026/West/W2/W2_with_raw.pdf) | -1.14%       |
+| [E5](https://essbutterfly.mcstas.org/2026/East/E5/E5_with_raw.pdf) | -20.67%   |           |           | [S3](https://essbutterfly.mcstas.org/2026/South/S3/S3_with_raw.pdf) | -13.79%   | [W3](https://essbutterfly.mcstas.org/2026/West/W3/W3_with_raw.pdf) | -15.41%      |
+| [E7](https://essbutterfly.mcstas.org/2026/East/E7/E7_with_raw.pdf) | -12.71%   |           |           | [S4](https://essbutterfly.mcstas.org/2026/South/S4/S4_with_raw.pdf) | -11.70%   | [W4](https://essbutterfly.mcstas.org/2026/West/W4/W4_with_raw.pdf) | -10.84%      |
+|          |           |           |           |           |           | [W5](https://essbutterfly.mcstas.org/2026/West/W5/W5_with_raw.pdf) | -19.48%      |
+|          |           |           |           |           |           | [W6](https://essbutterfly.mcstas.org/2026/West/W6/W6_with_raw.pdf) | -19.18%      |
+|          |           |           |           |           |           | [W7](https://essbutterfly.mcstas.org/2026/West/W7/W7_with_raw.pdf) | -11.18%      |
+|          |           |           |           |           |           | [W8](https://essbutterfly.mcstas.org/2026/West/W8/W8_with_raw.pdf) | -11.26%      |
+|          |           |           |           |           |           | [W11](https://essbutterfly.mcstas.org/2026/West/W11/W11_with_raw.pdf) | -10.18% \*   |
 
-*Table 2. Percentage difference (ESS_butterfly − raw MCPL) / MCPL, at the end-of-guide monitor, per beamport. Statistical uncertainties are 0.8–1.7%. \* W11 – see below.*
+*Table 2. Percentage difference (ESS_butterfly − raw MCPL) / MCPL, at the end-of-guide monitor, per beamport. Statistical uncertainties are 0.8–1.7%. Port names link to the per-port monitor plots (PDF). \* W11 – see below.*
 
 The analytical ESS_butterfly model tracks the raw MCNP-derived transport to within roughly ±21% at every beamport tested, and to within a few percent at several (E2, S2, W2). The sign is not uniformly one-directional: ESS_butterfly overestimates intensity at a few ports (E2, W1) and underestimates it at most others, which is consistent with a fitted analytical model applied outside the exact conditions (BF2→BF1 adaptation, angular interpolation) it was originally derived for, rather than with a systematic bias in one direction.
 
