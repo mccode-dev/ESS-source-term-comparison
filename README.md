@@ -170,7 +170,7 @@ Both sides of the comparison expose tunable settings that affect the absolute sc
 
 ## 4.5 Systematic per-beamport scan: ESS_butterfly vs. raw MCPL
 
-The most extensive quantitative comparison covers 19 beamports across all four sectors (East 2, 3, 5, 7; West 1–8 and 11; North 5, 7; South 1–4), for which Esben produced MCPL export files. For each port, the integrated end-of-guide monitor intensity from ESS_butterfly was differenced against the corresponding raw-MCPL result and expressed as a percentage; results are tabulated in the deck and reproduced in Table 2. Each port name in Table 2 links to a PDF of the monitors for the source variants at that port, and “html” next to it to an interactive version; the run data are at [essbutterfly.mcstas.org/2026](https://essbutterfly.mcstas.org/2026/).
+The most extensive quantitative comparison covers 19 beamports across all four sectors (East 2, 3, 5, 7; West 1–8 and 11; North 5, 7; South 1–4), for which Esben Klinkby produced MCPL export files. For each port, the integrated end-of-guide monitor intensity from ESS_butterfly was differenced against the corresponding raw-MCPL result and expressed as a percentage; results are tabulated in the deck and reproduced in Table 2. Each port name in Table 2 links to a PDF of the monitors for the source variants at that port, and “html” next to it to an interactive version; the run data are at [essbutterfly.mcstas.org/2026](https://essbutterfly.mcstas.org/2026/).
 
 | **East** |           | **North** |           | **South** |           | **West** |              |
 |----------|-----------|-----------|-----------|-----------|-----------|----------|--------------|
